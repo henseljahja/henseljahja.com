@@ -1,26 +1,16 @@
 ---
 import { KIT_FORM_ID } from '../site';
-interface Props { heading?: string; top?: boolean; }
-const { heading = 'Get new posts by email', top = false } = Astro.props;
-const hasIntro = Astro.slots.has('default');
+interface Props { heading?: string; }
+const { heading = 'Newsletter' } = Astro.props;
 ---
-{(KIT_FORM_ID || hasIntro) && (
-  <section class:list={['band', { 'band--top': top }]} aria-labelledby={hasIntro ? undefined : 'subscribe-heading'}>
-    <div class="band-in">
-      <slot>
-        <h2 id="subscribe-heading">{heading}</h2>
-        <p>I'll email you when a new post is out, every week or two. Nothing else.</p>
-      </slot>
-      {KIT_FORM_ID && (
-        <form class="signup" action={`https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`} method="post">
-          <label for="subscribe-email">{hasIntro ? 'Get new posts by email' : 'Email address'}</label>
-          <div class="signup-row">
-            <input id="subscribe-email" type="email" name="email_address" autocomplete="email" placeholder="you@example.com" required />
-            <button type="submit">Subscribe</button>
-          </div>
-          {hasIntro && <small>One email when a new post is out, every week or two. Nothing else.</small>}
-        </form>
-      )}
-    </div>
+{KIT_FORM_ID && (
+  <section class="subscribe" aria-labelledby="subscribe-heading">
+    <h2 id="subscribe-heading">{heading}</h2>
+    <p>I'll email you when a new post is out, every week or two. Nothing else.</p>
+    <form action={`https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`} method="post">
+      <label class="sr" for="subscribe-email">Email address</label>
+      <input id="subscribe-email" type="email" name="email_address" autocomplete="email" placeholder="you@example.com" required />
+      <button type="submit">Subscribe</button>
+    </form>
   </section>
 )}
