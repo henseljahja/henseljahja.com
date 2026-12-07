@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Subscribe from '../../layouts/Subscribe.astro';
 import { publishedPosts, TAGS, formatDate } from '../../posts';
 
 export async function getStaticPaths() {
@@ -20,6 +21,7 @@ const { Content } = await render(post);
       </ul>
     </div>
     <div class="prose"><Content /></div>
+    <Subscribe heading="Liked this? Get the next one by email" />
     <p class="post-foot">
       New posts every week or two. Follow by <a href="/rss.xml">RSS</a>, or read
       <a href="/writing/">the rest of the writing</a>.

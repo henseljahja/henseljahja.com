@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import PostList from '../layouts/PostList.astro';
+import Subscribe from '../layouts/Subscribe.astro';
 import { publishedPosts } from '../posts';
 const posts = (await publishedPosts()).slice(0, 6);
 ---
@@ -18,4 +19,5 @@ const posts = (await publishedPosts()).slice(0, 6);
     <a href="/writing/">All posts</a>
   </div>
   <PostList posts={posts} />
+  <Subscribe />
 </Base>
