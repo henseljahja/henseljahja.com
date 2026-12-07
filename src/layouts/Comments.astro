@@ -108,6 +108,7 @@ const { heading = 'Comments', empty = 'No comments yet.' } = Astro.props;
     let token = null;
     let waiting = null;
     let widget = null;
+    let interactive = false;
     function loadCheck() {
       if (loadCheck.started) return;
       loadCheck.started = true;
@@ -118,6 +119,8 @@ const { heading = 'Comments', empty = 'No comments yet.' } = Astro.props;
           theme: 'auto',
           callback: (t) => { token = t; if (waiting) { waiting(t); waiting = null; } },
           'expired-callback': () => { token = null; },
+          'before-interactive-callback': () => { interactive = true; if (waiting) status.textContent = 'Tick the box above to post.'; },
+          'after-interactive-callback': () => { interactive = false; },
           'error-callback': () => { token = null; if (waiting) { waiting(null); waiting = null; } },
         });
       };
@@ -132,7 +135,12 @@ const { heading = 'Comments', empty = 'No comments yet.' } = Astro.props;
       if (token) return Promise.resolve(token);
       return new Promise((resolve) => {
         waiting = resolve;
-        setTimeout(() => { if (waiting === resolve) { waiting = null; resolve(null); } }, 20000);
+        const giveUp = () => {
+          if (waiting !== resolve) return;
+          if (interactive) { setTimeout(giveUp, 5000); return; } // someone is still solving the check
+          waiting = null; resolve(null);
+        };
+        setTimeout(giveUp, 20000);
       });
     }
     form.addEventListener('focusin', loadCheck);
