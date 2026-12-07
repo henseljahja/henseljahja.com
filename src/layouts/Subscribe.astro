@@ -7,7 +7,7 @@ const { heading = 'Get new posts by email' } = Astro.props;
   <section class="subscribe" aria-labelledby="subscribe-heading">
     <div>
       <h2 id="subscribe-heading">{heading}</h2>
-      <p>One email when a new post is out, every week or two. Unsubscribe any time.</p>
+      <p>I'll email you when a new post is out, every week or two. Nothing else.</p>
     </div>
     <form action={`https://app.kit.com/forms/${KIT_FORM_ID}/subscriptions`} method="post">
       <label for="subscribe-email">Email address</label>

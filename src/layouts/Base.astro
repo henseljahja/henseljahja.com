@@ -29,6 +29,7 @@ const nav = [
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    <slot name="head" />
     <meta name="theme-color" content="#f6f8f3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1a18" media="(prefers-color-scheme: dark)" />
   </head>

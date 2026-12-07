@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../layouts/PostList.astro';
+import { publishedPosts } from '../posts';
+const posts = (await publishedPosts()).slice(0, 3);
+---
+<Base title="You're in" description="Subscription confirmed.">
+  <meta name="robots" content="noindex" slot="head" />
+  <h1>You're in. Thank you.</h1>
+  <p class="lede">
+    You'll get an email from me when a new post is out, every week or two. Nothing else.
+  </p>
+  <div class="prose">
+    <p>
+      If you reply to any of those emails, it comes straight to me, and I read all of
+      them. Tell me what you're working on or what you'd like me to write about.
+    </p>
+  </div>
+  <div class="section-head"><h2>Start here</h2></div>
+  <PostList posts={posts} />
+</Base>
