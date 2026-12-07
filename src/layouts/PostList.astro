@@ -1,11 +1,12 @@
 ---
-import { TAGS, formatDate } from '../posts';
+import { TAGS } from '../posts';
+const dayMonth = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 const { posts } = Astro.props;
 ---
 <ol class="ledger">
   {posts.map((post) => (
     <li>
-      <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+      <time datetime={post.data.date.toISOString().slice(0, 10)}><b>{dayMonth(post.data.date)}</b> <span>{post.data.date.getUTCFullYear()}</span></time>
       <div>
         <a class="title" href={`/writing/${post.id}/`}>{post.data.title}</a>
         <p>{post.data.description}</p>

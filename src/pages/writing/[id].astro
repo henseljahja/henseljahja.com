@@ -10,21 +10,20 @@ export async function getStaticPaths() {
 }
 const { post } = Astro.props;
 const { Content } = await render(post);
+const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
 ---
 <Base title={post.data.title} description={post.data.description}>
   <article>
     <h1>{post.data.title}</h1>
     <div class="post-meta">
       <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+      <span>{minutes} min read</span>
       <ul class="tags">
         {post.data.tags.map((t) => <li><a href={`/tags/${t}/`}>{TAGS[t]}</a></li>)}
       </ul>
     </div>
     <div class="prose"><Content /></div>
     <Subscribe heading="Liked this? Get the next one by email" />
-    <p class="post-foot">
-      New posts every week or two. Follow by <a href="/rss.xml">RSS</a>, or read
-      <a href="/writing/">the rest of the writing</a>.
-    </p>
+    <p class="post-foot">Prefer a feed reader? Follow by <a href="/rss.xml">RSS</a>, or read <a href="/writing/">the rest of the writing</a>.</p>
   </article>
 </Base>
