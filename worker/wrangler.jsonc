@@ -1,0 +1,18 @@
+{
+  "name": "henseljahja-comments",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "api.henseljahja.com", "custom_domain": true }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "henseljahja-comments", "database_id": "REPLACE_AFTER_CREATE" }
+  ],
+  "send_email": [{ "name": "NOTIFY" }],
+  "vars": {
+    "SITE": "https://henseljahja.com",
+    "ALLOWED_ORIGINS": "https://henseljahja.com,https://www.henseljahja.com",
+    "MAIL_FROM": "comments@henseljahja.com"
+  },
+  "observability": { "enabled": true }
+  // Secrets (wrangler secret put): TURNSTILE_SECRET, HMAC_SECRET, NOTIFY_TO
+}

@@ -1,37 +1,187 @@
 ---
-// Comments live in GitHub Discussions on the site repo, shown through giscus.
-interface Props { term?: string; heading?: string; }
-const { term, heading = 'Comments' } = Astro.props;
+// Comments are stored by the Cloudflare Worker in /worker. No login; Turnstile checks for bots.
+import { COMMENTS_API, TURNSTILE_SITEKEY } from '../site';
+interface Props { heading?: string; empty?: string; }
+const { heading = 'Comments', empty = 'No comments yet.' } = Astro.props;
 ---
-<section class="comments" aria-labelledby="comments-heading">
+<section class="comments" aria-labelledby="comments-heading" data-api={COMMENTS_API} data-sitekey={TURNSTILE_SITEKEY} data-empty={empty}>
   <h2 id="comments-heading">{heading}</h2>
-  <p class="soft">Sign in with GitHub to leave one.</p>
-  <div class="giscus"></div>
+  <div class="c-form-home">
+    <form class="c-form" novalidate>
+      <p class="c-replying" hidden></p>
+      <label class="sr" for="c-name">Name</label>
+      <input id="c-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="Name" required />
+      <label class="sr" for="c-body">Message</label>
+      <textarea id="c-body" name="body" rows="3" maxlength="2000" placeholder="Write a message" required></textarea>
+      <div class="c-hp" aria-hidden="true">
+        <label for="c-website">Leave this empty</label>
+        <input id="c-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <div class="c-turnstile"></div>
+      <div class="c-actions">
+        <button type="submit">Post</button>
+        <button type="button" class="c-cancel" hidden>Cancel</button>
+        <span class="c-status" role="status" aria-live="polite"></span>
+      </div>
+      <small>No login needed. Your name and message are public.</small>
+    </form>
+  </div>
+  <div class="c-thread" aria-live="polite"><p class="soft">Loading…</p></div>
   <noscript><p class="soft">Comments need JavaScript turned on.</p></noscript>
 </section>
-<script is:inline define:vars={{ term }}>
+<script is:inline>
   (() => {
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-    const s = document.createElement('script');
-    s.src = 'https://giscus.app/client.js';
-    const attrs = {
-      'data-repo': 'henseljahja/henseljahja.com',
-      'data-repo-id': 'R_kgDOWJoQRg',
-      'data-category': 'Announcements',
-      'data-category-id': 'DIC_kwDOWJoQRs4DM29L',
-      'data-mapping': term ? 'specific' : 'pathname',
-      'data-strict': '1',
-      'data-reactions-enabled': '0',
-      'data-emit-metadata': '0',
-      'data-input-position': 'top',
-      'data-theme': dark ? 'noborder_dark' : 'noborder_light',
-      'data-lang': 'en',
-      'data-loading': 'lazy',
-      crossorigin: 'anonymous',
+    const root = document.querySelector('.comments');
+    if (!root) return;
+    const api = root.dataset.api;
+    const page = location.pathname.replace(/\/?$/, '/');
+    const home = root.querySelector('.c-form-home');
+    const form = root.querySelector('.c-form');
+    const thread = root.querySelector('.c-thread');
+    const status = root.querySelector('.c-status');
+    const replying = root.querySelector('.c-replying');
+    const cancel = root.querySelector('.c-cancel');
+    const submit = form.querySelector('button[type=submit]');
+    let comments = [];
+    let parentId = null;
+
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
     };
-    if (term) attrs['data-term'] = term;
-    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
-    s.async = true;
-    document.currentScript.parentNode.insertBefore(s, document.currentScript);
+    const fmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+    function item(c, kids) {
+      const li = el('li', 'c-item');
+      li.id = 'c' + c.id;
+      li.append(el('p', 'c-body', c.body));
+      const meta = el('p', 'c-meta');
+      meta.append(el('span', 'c-name', c.name));
+      const time = el('time', null, fmt.format(new Date(c.created_at)));
+      time.dateTime = new Date(c.created_at).toISOString();
+      const reply = el('button', 'c-reply', 'Reply');
+      reply.type = 'button';
+      reply.addEventListener('click', () => startReply(c, li));
+      meta.append(time, reply);
+      li.append(meta);
+      const children = kids.get(c.id);
+      if (children) li.append(list(children, kids));
+      return li;
+    }
+    function list(items, kids) {
+      const ul = el('ul', 'c-list');
+      for (const c of items) ul.append(item(c, kids));
+      return ul;
+    }
+    function render() {
+      home.append(form);
+      const ids = new Set(comments.map((c) => c.id));
+      const kids = new Map();
+      const top = [];
+      for (const c of comments) {
+        if (c.parent_id && ids.has(c.parent_id)) kids.set(c.parent_id, [...(kids.get(c.parent_id) || []), c]);
+        else top.push(c);
+      }
+      top.reverse(); // newest first at the top level, replies oldest first
+      thread.replaceChildren(top.length ? list(top, kids) : el('p', 'soft', root.dataset.empty));
+    }
+
+    function startReply(c, li) {
+      parentId = c.id;
+      replying.textContent = 'Replying to ' + c.name;
+      replying.hidden = false;
+      cancel.hidden = false;
+      li.querySelector('.c-meta').after(form);
+      form.elements.body.focus();
+    }
+    function stopReply() {
+      parentId = null;
+      replying.hidden = true;
+      cancel.hidden = true;
+      home.append(form);
+    }
+    cancel.addEventListener('click', stopReply);
+
+    // The spam check loads only when someone starts writing.
+    let token = null;
+    let waiting = null;
+    let widget = null;
+    function loadCheck() {
+      if (loadCheck.started) return;
+      loadCheck.started = true;
+      window.__commentsCheck = () => {
+        widget = window.turnstile.render(root.querySelector('.c-turnstile'), {
+          sitekey: root.dataset.sitekey,
+          appearance: 'interaction-only',
+          theme: 'auto',
+          callback: (t) => { token = t; if (waiting) { waiting(t); waiting = null; } },
+          'expired-callback': () => { token = null; },
+          'error-callback': () => { token = null; if (waiting) { waiting(null); waiting = null; } },
+        });
+      };
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__commentsCheck';
+      s.async = true;
+      s.onerror = () => { if (waiting) { waiting(null); waiting = null; } };
+      document.head.append(s);
+    }
+    function getToken() {
+      loadCheck();
+      if (token) return Promise.resolve(token);
+      return new Promise((resolve) => {
+        waiting = resolve;
+        setTimeout(() => { if (waiting === resolve) { waiting = null; resolve(null); } }, 20000);
+      });
+    }
+    form.addEventListener('focusin', loadCheck);
+
+    try { form.elements.name.value = localStorage.getItem('comment-name') || ''; } catch {}
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const name = form.elements.name.value.trim();
+      const body = form.elements.body.value.trim();
+      if (!name) { status.textContent = 'Add your name.'; form.elements.name.focus(); return; }
+      if (!body) { status.textContent = 'Write a message first.'; form.elements.body.focus(); return; }
+      submit.disabled = true;
+      status.textContent = 'Posting…';
+      try {
+        const t = await getToken();
+        if (!t) throw new Error('The spam check did not load. Reload the page and try again.');
+        const res = await fetch(api + '/comments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ page, name, body, parent_id: parentId, token: t, website: form.elements.website.value }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || 'Could not post. Try again in a minute.');
+        try { localStorage.setItem('comment-name', name); } catch {}
+        form.elements.body.value = '';
+        status.textContent = '';
+        stopReply();
+        if (out.comment) {
+          comments.push(out.comment);
+          render();
+          document.getElementById('c' + out.comment.id)?.scrollIntoView({ block: 'center' });
+        }
+      } catch (err) {
+        status.textContent = err.message || 'Could not post. Check your connection.';
+      } finally {
+        token = null;
+        if (widget != null && window.turnstile) window.turnstile.reset(widget);
+        submit.disabled = false;
+      }
+    });
+
+    fetch(api + '/comments?page=' + encodeURIComponent(page))
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((out) => {
+        comments = out.comments || [];
+        render();
+        if (/^#c\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'center' });
+      })
+      .catch(() => { thread.replaceChildren(el('p', 'soft', 'Comments could not load. Reload the page to try again.')); });
   })();
 </script>

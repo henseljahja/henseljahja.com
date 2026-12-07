@@ -108,11 +108,39 @@ p { margin: 0 0 1.25rem; }
 .subscribe button:hover { opacity: 0.85; }
 .subscribe button:active { opacity: 0.7; }
 
-/* Comments and guestbook */
 .subscribe small { display: block; margin-top: 0.75rem; font-size: 0.875rem; color: var(--soft); }
+/* Comments and guestbook */
 .comments { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-.comments h2 { margin: 0 0 0.25rem; }
-.comments .giscus { margin-top: 1.25rem; min-height: 8rem; }
+.comments h2 { margin: 0 0 1rem; }
+.c-form { display: grid; gap: 0.5rem; max-width: 30rem; margin: 0 0 2rem; }
+.c-form input, .c-form textarea { width: 100%; padding: 0.5rem 0.75rem; font: inherit; line-height: 1.5; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 6px; transition: border-color 150ms ease-out; }
+.c-form input { height: 2.5rem; padding-block: 0; }
+.c-form textarea { resize: vertical; min-height: 5.5rem; display: block; }
+.c-form input::placeholder, .c-form textarea::placeholder { color: var(--soft); opacity: 1; }
+.c-form input:hover, .c-form textarea:hover { border-color: var(--soft); }
+.c-form input:focus-visible, .c-form textarea:focus-visible { outline: none; border-color: var(--text); }
+.c-hp { position: absolute; left: -999px; }
+.c-turnstile:empty { display: none; }
+.c-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.75rem; }
+.c-actions button { height: 2.5rem; padding: 0 1rem; font: inherit; font-weight: 500; border-radius: 6px; cursor: pointer; transition: opacity 150ms ease-out, border-color 150ms ease-out; }
+.c-actions button[type='submit'] { color: var(--bg); background: var(--text); border: 0; }
+.c-actions button[type='submit']:hover { opacity: 0.85; }
+.c-actions button:disabled { opacity: 0.5; cursor: default; }
+.c-cancel { color: var(--text); background: transparent; border: 1px solid var(--line); }
+.c-cancel:hover { border-color: var(--soft); }
+.c-status, .c-replying, .c-form small { color: var(--soft); font-size: 0.875rem; }
+.c-replying { margin: 0; }
+.c-list { list-style: none; margin: 0; padding: 0; }
+.c-item { padding: 0.85rem 0 0; scroll-margin-top: 2rem; }
+.c-thread > .c-list > .c-item { padding: 0.85rem 0; border-top: 1px solid var(--line); }
+.c-item .c-list { margin: 0.25rem 0 0 0.25rem; padding-left: 1rem; border-left: 1px solid var(--line); }
+.c-item .c-list .c-list .c-list .c-list { margin-left: 0; padding-left: 0; border-left: 0; }
+.c-item:target > .c-body { background: var(--wash); box-shadow: 0 0 0 0.35rem var(--wash); border-radius: 2px; }
+.c-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.c-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; margin: 0.1rem 0 0; color: var(--soft); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.c-reply { padding: 0; font: inherit; color: var(--soft); background: none; border: 0; cursor: pointer; }
+.c-reply:hover { color: var(--text); }
+.c-item .c-form { margin: 0.75rem 0 0.5rem; }
 
 /* Footer */
 .site-foot { margin-top: 6rem; padding: 0 0 4rem; color: var(--soft); display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }

@@ -24,7 +24,7 @@ Static Astro site on GitHub Pages. Posts are markdown in `src/content/posts` wit
 
 ## Capabilities and Constraints
 
-- Fast static pages. The only client JavaScript is the comments widget (giscus, GitHub Discussions) on posts and the guestbook.
+- Fast static pages. The only client JavaScript is the comments script on posts and the guestbook. Comments need no login; they are stored by a Cloudflare Worker with a D1 database (`/worker`), checked by Turnstile, shown at once, threaded, and each new one is emailed to the owner with a delete link.
 - Light and dark colour schemes.
 - Pages: home, writing index, post, tag, now, guestbook, about, thanks, welcome, 404.
 - Two published posts so far; the design must look complete with two and with fifty.
@@ -34,7 +34,7 @@ Static Astro site on GitHub Pages. Posts are markdown in `src/content/posts` wit
 
 - Name: Hensel Jahja. Footer line "Written in Jakarta."
 - Voice: first person, casual, in depth.
-- The owner asked for simple and minimal, then for a stronger, more memorable look than the plain version. Both hold: few elements, one strong idea.
+- Calm and minimal: one sans font, a narrow column, no colour, in the manner of shud.in, emilkowal.ski and paco.me. No bold concept redesigns.
 
 ## Evidence on Hand
 
