@@ -6,17 +6,16 @@ import { publishedPosts } from '../posts';
 const posts = (await publishedPosts()).slice(0, 6);
 ---
 <Base>
-  <section class="intro">
+  <Subscribe top>
     <h1>Hi, I'm Hensel.</h1>
     <p>
       I build payment and fraud systems in Jakarta, and I run most of my work and life
       admin with AI agents. I write here about what works, what breaks and what it costs.
     </p>
-  </section>
+  </Subscribe>
   <div class="section-head">
     <h2>Writing</h2>
     <a href="/writing/">All posts</a>
   </div>
   <PostList posts={posts} />
-  <Subscribe />
 </Base>

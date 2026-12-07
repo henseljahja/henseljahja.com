@@ -2,7 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Subscribe from '../../layouts/Subscribe.astro';
-import { publishedPosts, TAGS, formatDate } from '../../posts';
+import { publishedPosts, TAGS } from '../../posts';
 
 export async function getStaticPaths() {
   const posts = await publishedPosts();
@@ -10,18 +10,25 @@ export async function getStaticPaths() {
 }
 const { post } = Astro.props;
 const { Content } = await render(post);
+const dayMonth = post.data.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
 ---
 <Base title={post.data.title} description={post.data.description}>
   <article>
-    <h1>{post.data.title}</h1>
-    <div class="post-meta">
-      <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
-      <span>{minutes} min read</span>
-      <ul class="tags">
-        {post.data.tags.map((t) => <li><a href={`/tags/${t}/`}>{TAGS[t]}</a></li>)}
-      </ul>
-    </div>
+    <header class="post-head">
+      <div>
+        <h1>{post.data.title}</h1>
+        <ul class="tags">
+          {post.data.tags.map((t) => <li><a href={`/tags/${t}/`}>{TAGS[t]}</a></li>)}
+        </ul>
+      </div>
+      <div class="stamp">
+        <div class="stamp-in">
+          <time datetime={post.data.date.toISOString().slice(0, 10)}><b>{dayMonth}</b> <span>{post.data.date.getUTCFullYear()}</span></time>
+          <span>{minutes} min read</span>
+        </div>
+      </div>
+    </header>
     <div class="prose"><Content /></div>
     <Subscribe heading="Get the next one by email" />
     <p class="post-foot">Prefer a feed reader? Follow by <a href="/rss.xml">RSS</a>, or read <a href="/writing/">the rest of the writing</a>.</p>
