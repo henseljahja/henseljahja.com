@@ -5,7 +5,7 @@
   "workers_dev": false,
   "routes": [{ "pattern": "api.henseljahja.com", "custom_domain": true }],
   "d1_databases": [
-    { "binding": "DB", "database_name": "henseljahja-comments", "database_id": "REPLACE_AFTER_CREATE" }
+    { "binding": "DB", "database_name": "henseljahja-comments", "database_id": "23bc90b7-a006-4cf8-9cd5-4cb8627195cc" }
   ],
   "send_email": [{ "name": "NOTIFY" }],
   "vars": {
