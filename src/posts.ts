@@ -8,7 +8,9 @@ export const TAGS = {
 } as const;
 
 export async function publishedPosts() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  // A post with a future date stays hidden until the daily rebuild on or after that date.
+  const now = Date.now();
+  const posts = await getCollection('posts', ({ data }) => !data.draft && data.date.valueOf() <= now);
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 

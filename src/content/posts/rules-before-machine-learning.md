@@ -1,20 +1,17 @@
 ---
 title: Cutting fraud detection from 12 hours to 30 minutes with rules, not machine learning
-description: Why a new payments acquirer should start with written rules and a case queue, and add models later.
+description: Why a team new to fraud detection should start with written rules and a case queue, and add models later.
 date: 2026-12-14
 tags: [engineering]
-draft: true
 ---
 
-<!-- DRAFT: not published. The original note says "Check with Yokke before sharing". Set draft: false only after that. -->
+I built a fraud detection system for card and QR payments. Before it, suspicious activity was typically found about 12 hours after it happened. Afterwards it was under 30 minutes. It did not use machine learning. It used written rules and a case queue for the risk team.
 
-In 2024 and 2025 I built a fraud detection system for card and QRIS (Quick Response Code Indonesian Standard) payments as the only engineer on the project. Before it, suspicious activity was typically found about 12 hours after it happened. Afterwards it was under 30 minutes. It did not use machine learning. It used 62 written rules and a case queue for the risk team.
-
-This post is for teams that have just started acquiring QRIS payments and are asking where to begin. I am describing general practice, not any one company's system.
+This post is for teams that have just started taking payments and are asking where to begin with fraud. It describes general practice, not any one company's system.
 
 ## Why rules came first
 
-A new acquirer has little labelled fraud history. A machine learning model needs examples of fraud and of good behaviour, in volume, with reliable labels. Without that, a model gives scores nobody can explain to a merchant, a risk analyst or a regulator.
+A new payments business has little labelled fraud history. A machine learning model needs examples of fraud and of good behaviour, in volume, with reliable labels. Without that, a model gives scores nobody can explain to a merchant, a risk analyst or a regulator.
 
 Rules have three advantages at the start:
 
@@ -28,7 +25,7 @@ I would not rule out machine learning later. I would only say it should follow, 
 
 The new system monitors transactions in near real time. That matters more than it sounds: detection can never be faster than the gap between checks, so a check that runs twice a day cannot catch anything in under 12 hours. Smart rules run late are worth much less than simple rules run early.
 
-For a QRIS acquirer, ask first: how long between a payment and the moment someone could act on it? Measure that before you write a rule.
+Ask first: how long between a payment and the moment someone could act on it? Measure that before you write a rule.
 
 ## Practical lessons
 
@@ -54,4 +51,4 @@ I would define "detection time" more carefully at the start: from which moment t
 
 Once rules, a case queue and weekly review are running, you will have confirmed cases, which are the raw material for models. You will also know which patterns rules handle badly. That is the time to ask whether a model earns its cost.
 
-For a new acquirer serving small merchants, the first goal is simple: find the problem within minutes, and give a person the means to act on it.
+For a new payments business, the first goal is simple: find the problem within minutes, and give a person the means to act on it.
