@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://henseljahja.com/sitemap-index.xml

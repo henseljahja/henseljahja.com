@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../layouts/PostList.astro';
+import { publishedPosts, TAGS } from '../../posts';
+const posts = await publishedPosts();
+---
+<Base title="Writing" description="Every post, newest first.">
+  <h1>Writing</h1>
+  <ul class="tags" aria-label="Topics">
+    {Object.entries(TAGS).map(([id, label]) => <li><a href={`/tags/${id}/`}>{label}</a></li>)}
+  </ul>
+  <PostList posts={posts} />
+</Base>

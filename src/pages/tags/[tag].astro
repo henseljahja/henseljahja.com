@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../layouts/PostList.astro';
+import { publishedPosts, TAGS } from '../../posts';
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return Object.keys(TAGS).map((tag) => ({
+    params: { tag },
+    props: { posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props;
+const label = TAGS[tag];
+---
+<Base title={label} description={`Posts about ${label.toLowerCase()}.`}>
+  <h1>{label}</h1>
+  {posts.length > 0
+    ? <PostList posts={posts} />
+    : <p>Nothing here yet. The first post on this topic is on its way. <a href="/writing/">Read everything else</a>.</p>}
+</Base>

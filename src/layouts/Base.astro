@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; description?: string; }
+const site = 'Hensel Jahja';
+const {
+  title,
+  description = 'Notes from a payments engineer in Jakarta on building money systems, working with AI agents and running a life.',
+} = Astro.props;
+const fullTitle = title ? `${title} | ${site}` : `${site}: payments, AI agents and life`;
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site);
+const nav = [
+  { href: '/writing/', label: 'Writing' },
+  { href: '/now/', label: 'Now' },
+  { href: '/about/', label: 'About' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={site} href="/rss.xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#f6f8f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1a18" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="wrap">
+      <header class="site-head">
+        <a class="site-name" href="/"><span aria-hidden="true"></span>Hensel Jahja</a>
+        <nav class="site-nav" aria-label="Main">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </header>
+      <main id="main">
+        <slot />
+      </main>
+      <footer class="site-foot">
+        <span>Written in Jakarta.</span>
+        <nav aria-label="Elsewhere">
+          <a href="/rss.xml">RSS</a>
+          <a href="https://henseljahja.github.io">Portfolio</a>
+          <a href="https://www.linkedin.com/in/henseljahja/">LinkedIn</a>
+          <a href="https://github.com/henseljahja">GitHub</a>
+        </nav>
+      </footer>
+    </div>
+  </body>
+</html>
