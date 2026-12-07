@@ -24,9 +24,9 @@ Static Astro site on GitHub Pages. Posts are markdown in `src/content/posts` wit
 
 ## Capabilities and Constraints
 
-- Fast static pages, no client JavaScript.
+- Fast static pages. The only client JavaScript is the comments widget (giscus, GitHub Discussions) on posts and the guestbook.
 - Light and dark colour schemes.
-- Pages: home, writing index, post, tag, now, about, thanks, welcome, 404.
+- Pages: home, writing index, post, tag, now, guestbook, about, thanks, welcome, 404.
 - Two published posts so far; the design must look complete with two and with fifty.
 - No employer internals, no client names, no job-hunt content, no paid payments consulting offer.
 

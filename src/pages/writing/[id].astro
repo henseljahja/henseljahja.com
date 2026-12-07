@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Subscribe from '../../layouts/Subscribe.astro';
+import Comments from '../../layouts/Comments.astro';
 import { publishedPosts, TAGS, formatDate } from '../../posts';
 
 export async function getStaticPaths() {
@@ -24,6 +25,7 @@ const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 2
     </div>
     <div class="prose"><Content /></div>
     <Subscribe />
+    <Comments />
     <p class="post-foot">Prefer a feed reader? Follow by <a href="/rss.xml">RSS</a>, or read <a href="/writing/">the rest of the writing</a>.</p>
   </article>
 </Base>

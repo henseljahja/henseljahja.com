@@ -1,0 +1,37 @@
+---
+// Comments live in GitHub Discussions on the site repo, shown through giscus.
+interface Props { term?: string; heading?: string; }
+const { term, heading = 'Comments' } = Astro.props;
+---
+<section class="comments" aria-labelledby="comments-heading">
+  <h2 id="comments-heading">{heading}</h2>
+  <p class="soft">Sign in with GitHub to leave one.</p>
+  <div class="giscus"></div>
+  <noscript><p class="soft">Comments need JavaScript turned on.</p></noscript>
+</section>
+<script is:inline define:vars={{ term }}>
+  (() => {
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    const attrs = {
+      'data-repo': 'henseljahja/henseljahja.com',
+      'data-repo-id': 'R_kgDOWJoQRg',
+      'data-category': 'Announcements',
+      'data-category-id': 'DIC_kwDOWJoQRs4DM29L',
+      'data-mapping': term ? 'specific' : 'pathname',
+      'data-strict': '1',
+      'data-reactions-enabled': '0',
+      'data-emit-metadata': '0',
+      'data-input-position': 'top',
+      'data-theme': dark ? 'noborder_dark' : 'noborder_light',
+      'data-lang': 'en',
+      'data-loading': 'lazy',
+      crossorigin: 'anonymous',
+    };
+    if (term) attrs['data-term'] = term;
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    s.async = true;
+    document.currentScript.parentNode.insertBefore(s, document.currentScript);
+  })();
+</script>
